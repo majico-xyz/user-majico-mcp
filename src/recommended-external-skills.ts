@@ -4,7 +4,7 @@
  * Source: docs/internal/cursor-ui-ux-skills-research.md
  */
 
-export type ExternalSkillKind = "ui" | "ux" | "workflow";
+export type ExternalSkillKind = "ui" | "ux" | "workflow" | "video";
 
 export type RecommendedExternalSkill = {
   id: string;
@@ -267,6 +267,92 @@ export const KILLER_UX_SKILLS: readonly RecommendedExternalSkill[] = [
   },
 ] as const;
 
+/** Tier 1 — branded video skills (Majico corpus + optional Remotion mechanics) */
+export const KILLER_VIDEO_SKILLS: readonly RecommendedExternalSkill[] = [
+  {
+    id: "branded-demo-video",
+    name: "Branded Demo Video (router)",
+    kind: "video",
+    author: "majico",
+    why: "Routes video type + three-act beat map before Remotion or Playwright work.",
+    whenToUse:
+      "Any demo reel, X promo, walkthrough, or branded video request — run first.",
+    installCommand:
+      "Majico MCP: sync_cursor_skills (ships branded-demo-video from project DB)",
+    tier: 1,
+    stackHints: ["remotion", "playwright"],
+  },
+  {
+    id: "branded-demo-broll",
+    name: "Branded Demo B-Roll",
+    kind: "video",
+    author: "majico",
+    why: "Seamless abstract Remotion plates from brand tokens — intro act for hybrid cuts.",
+    whenToUse: "Atmospheric plates, interstitial loops, three-act intro.",
+    installCommand:
+      "Majico MCP: sync_cursor_skills (ships branded-demo-broll)",
+    tier: 1,
+    stackHints: ["remotion"],
+  },
+  {
+    id: "branded-product-walkthrough",
+    name: "Branded Product Walkthrough",
+    kind: "video",
+    author: "majico",
+    why: "Playwright UI proof beats wrapped in Remotion — hybrid middle act.",
+    whenToUse: "Studio / handoff / landing proof in video.",
+    installCommand:
+      "Majico MCP: sync_cursor_skills (ships branded-product-walkthrough)",
+    tier: 1,
+    stackHints: ["playwright", "remotion"],
+  },
+  {
+    id: "branded-logo-sting",
+    name: "Branded Logo Sting (logo + CTA)",
+    kind: "video",
+    author: "majico",
+    why: "Logo + domain + one-line CTA outro — end card for X cuts.",
+    whenToUse: "Outro / end card; pair with demo-reel-craft for CTA copy.",
+    installCommand:
+      "Majico MCP: sync_cursor_skills (ships branded-logo-sting)",
+    tier: 1,
+    stackHints: ["remotion"],
+  },
+  {
+    id: "remotion-dev-skills",
+    name: "Remotion Dev Skills",
+    kind: "video",
+    author: "remotion-dev",
+    why: "Official Remotion agent skills for compositions, Video, and render CLI.",
+    whenToUse: "Scaffolding or debugging Remotion — not brand authority.",
+    installCommand: "npx skills add remotion-dev/skills",
+    tier: 1,
+    stackHints: ["remotion"],
+  },
+  {
+    id: "remotion-promo-video-factory",
+    name: "Remotion Promo Video Factory",
+    kind: "video",
+    author: "community",
+    why: "Promo structure patterns for launch cuts (phase 2 depth).",
+    whenToUse: "Launch teaser after three-act dogfood ships.",
+    installCommand: "npx skills add remotion-promo-video-factory",
+    tier: 2,
+    stackHints: ["remotion"],
+  },
+  {
+    id: "remotion-marketing-video-skill",
+    name: "Remotion Marketing Video Skill",
+    kind: "video",
+    author: "community",
+    why: "Marketing beat language for feature showcase (phase 2).",
+    whenToUse: "Feature showcase after router confirms type.",
+    installCommand: "npx skills add remotion-marketing-video-skill",
+    tier: 2,
+    stackHints: ["remotion"],
+  },
+] as const;
+
 export const WORKFLOW_SKILLS: readonly RecommendedExternalSkill[] = [
   {
     id: "brainstorming",
@@ -339,22 +425,39 @@ export const RECOMMENDED_SKILL_BUNDLES: readonly RecommendedSkillsBundle[] = [
     ],
     note: "Add team-authored component-usage + token-reference skills.",
   },
+  {
+    id: "branded-video",
+    label: "Branded demo video (X / reel)",
+    skills: [
+      "branded-demo-video",
+      "branded-demo-broll",
+      "branded-product-walkthrough",
+      "branded-logo-sting",
+      "remotion-dev-skills",
+      "ui-motion-expressive",
+    ],
+    note: "Majico three-act hybrid: Remotion master + Playwright UI. Copy via demo-reel-craft. See docs/internal/cursor-branded-video-skills-research.md.",
+  },
 ] as const;
 
 export function buildRecommendedExternalSkillsPayload(): {
   killerUi: RecommendedExternalSkill[];
   killerUx: RecommendedExternalSkill[];
+  killerVideo: RecommendedExternalSkill[];
   workflow: RecommendedExternalSkill[];
   bundles: RecommendedSkillsBundle[];
   catalogUrl: string;
   researchDoc: string;
+  videoResearchDoc: string;
 } {
   return {
     killerUi: [...KILLER_UI_SKILLS],
     killerUx: [...KILLER_UX_SKILLS],
+    killerVideo: [...KILLER_VIDEO_SKILLS],
     workflow: [...WORKFLOW_SKILLS],
     bundles: [...RECOMMENDED_SKILL_BUNDLES],
     catalogUrl: "https://www.ui-skills.com/skills/",
     researchDoc: "docs/internal/cursor-ui-ux-skills-research.md",
+    videoResearchDoc: "docs/internal/cursor-branded-video-skills-research.md",
   };
 }

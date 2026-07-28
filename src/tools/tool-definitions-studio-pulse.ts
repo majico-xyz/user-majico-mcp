@@ -128,6 +128,50 @@ export const STUDIO_PULSE_TOOL_DEFINITIONS: Tool[] = [
     },
   },
   {
+    name: "list_font_pairs",
+    description:
+      "List typography (heading/body) font-pair options for a project. Always call before select_font_pair — do not guess. Default: present numbered pairs, then wait for user choice (do not call select_font_pair in the same turn). Exception: if user prompt explicitly asks you to choose, you may call select_font_pair with userDelegatedPick: true in the same turn.",
+    inputSchema: {
+      type: "object",
+      properties: { ...optionalCredentialProps },
+    },
+  },
+  {
+    name: "select_font_pair",
+    description:
+      "Persist heading/body fonts by optionId from list_font_pairs (or custom headingFont + bodyFont). Default: only after user confirms option number or chat confirmation (userConfirmed: true). Exception: when user prompt explicitly delegates the choice, pass userDelegatedPick: true — same turn as list_font_pairs is OK. Returns cursorHandoff for repo apply.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...optionalCredentialProps,
+        optionId: {
+          type: "string",
+          description: "optionId from list_font_pairs",
+        },
+        headingFont: {
+          type: "string",
+          description:
+            "Optional custom heading font (use with bodyFont instead of optionId)",
+        },
+        bodyFont: {
+          type: "string",
+          description:
+            "Optional custom body font (use with headingFont instead of optionId)",
+        },
+        userConfirmed: {
+          type: "boolean",
+          description:
+            "True when user replied 1/2/3, confirmed in chat, or saved via Studio.",
+        },
+        userDelegatedPick: {
+          type: "boolean",
+          description:
+            "True when the user prompt explicitly asked you to choose. Do not set from heuristics alone.",
+        },
+      },
+    },
+  },
+  {
     name: "get_pulse_status",
     description:
       "Check whether Pulse/X is linked for this project and return org stats.",

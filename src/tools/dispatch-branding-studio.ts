@@ -8,6 +8,7 @@ import {
   presentCursorHandoff,
   presentLogoCandidates,
   presentPaletteOptions,
+  presentFontPairs,
   presentTweetDrafts,
 } from "../present-interactive.js";
 import { bootstrapProjectViaAgent } from "../agent-bootstrap.js";
@@ -288,6 +289,35 @@ export async function dispatchBrandingStudioTool(
       if (pickError) return toolError(pickError);
       return toolJson(
         await client.palette.select({ optionId: optionId.trim() })
+      );
+    }
+    case "list_font_pairs":
+      return toolPresent(
+        presentFontPairs(await client.fonts.listCandidates(), ctx)
+      );
+    case "select_font_pair": {
+      const optionId = (args?.optionId as string | undefined)?.trim();
+      const headingFont = (args?.headingFont as string | undefined)?.trim();
+      const bodyFont = (args?.bodyFont as string | undefined)?.trim();
+      if (!optionId && !(headingFont && bodyFont)) {
+        return toolError(
+          "Provide optionId or both headingFont and bodyFont."
+        );
+      }
+      const pickError = validateUserPickGate(
+        {
+          userConfirmed: args?.userConfirmed === true,
+          userDelegatedPick: args?.userDelegatedPick === true,
+        },
+        "select_font_pair"
+      );
+      if (pickError) return toolError(pickError);
+      return toolJson(
+        await client.fonts.select({
+          optionId,
+          headingFont,
+          bodyFont,
+        })
       );
     }
     default:

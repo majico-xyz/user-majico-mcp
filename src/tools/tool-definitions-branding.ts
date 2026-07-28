@@ -172,7 +172,7 @@ export const BRANDING_TOOL_DEFINITIONS: Tool[] = [
   {
     name: "submit_brief",
     description:
-      "Submit a product brief and enqueue niche_research. Requires productName and oneLiner. Persists the brief server-side, deducts tokens, and starts the brand pipeline. After job completes: list_palette_options, list_logo_candidates, then get_brand_md / download_export_zip." +
+      "Submit a product brief and enqueue niche_research. Requires productName and oneLiner. Persists the brief server-side, deducts tokens, and starts the brand pipeline. After job completes: list_palette_options, list_font_pairs, list_logo_candidates, then get_brand_md / download_export_zip." +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
       type: "object",

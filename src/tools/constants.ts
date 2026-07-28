@@ -37,6 +37,8 @@ const BRANDING_TOOL_NAMES = new Set([
   "mint_project_api_key",
   "list_palette_options",
   "select_palette",
+  "list_font_pairs",
+  "select_font_pair",
   "update_studio_html_frame",
   "generate_creative",
   "refine_creative",
