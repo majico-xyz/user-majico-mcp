@@ -2,7 +2,7 @@ import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { AUTH_FIRST_STEP } from "../auth-prompt.js";
 import { MAJICO_SKILLS_TOOL_DESCRIPTION_SUFFIX } from "../skills-agent-guidance.js";
 
-export const MCP_SERVER_VERSION = "0.9.3";
+export const MCP_SERVER_VERSION = "0.9.4";
 
 export const ASK_USER_PROJECT_SCOPE =
   " Before other tools: call ping, then ask the user whether to use an existing Majico project (list_projects) or create_project for this request; pass projectId on tool calls once confirmed.";

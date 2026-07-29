@@ -124,6 +124,7 @@ const LOGO_USER_SELECTION_WARNING = [
 
 const FONT_USER_SELECTION_WARNING = [
   "**Default — wait for user:** Present numbered font pairs and ask before calling `select_font_pair`.",
+  "When the user gives typography feedback (overused display font, want futuristic, etc.), re-call `list_font_pairs` with `mood`/`feedback` then select.",
   AUTO_PICK_DEFAULT_POLICY,
   `**Exception:** If the user prompt explicitly delegates the choice (${AUTO_PICK_ALLOWED_WHEN}), call \`select_font_pair\` with \`userDelegatedPick: true\` (same turn is OK).`,
 ].join(" ");

@@ -130,33 +130,46 @@ export const STUDIO_PULSE_TOOL_DEFINITIONS: Tool[] = [
   {
     name: "list_font_pairs",
     description:
-      "List typography (heading/body) font-pair options for a project. Always call before select_font_pair — do not guess. Default: present numbered pairs, then wait for user choice (do not call select_font_pair in the same turn). Exception: if user prompt explicitly asks you to choose, you may call select_font_pair with userDelegatedPick: true in the same turn.",
+      "List typography (heading/body) font-pair options for a project. Always call before select_font_pair — do not guess. When the user gives font feedback (e.g. 'too much Syne', 'want futuristic fonts'), pass mood with that intent (futuristic, sci-fi, soft, mono, creative). Empty project snapshots return curated pairs including futuristic options. Default: present numbered pairs, then wait for user choice (do not call select_font_pair in the same turn). Exception: if user prompt explicitly asks you to choose, you may call select_font_pair with userDelegatedPick: true in the same turn.",
     inputSchema: {
       type: "object",
-      properties: { ...optionalCredentialProps },
+      properties: {
+        ...optionalCredentialProps,
+        mood: {
+          type: "string",
+          description:
+            "User font-feedback filter, e.g. futuristic, sci-fi, soft, mono, creative. Also accepted as feedback.",
+        },
+        feedback: {
+          type: "string",
+          description:
+            "Alias for mood — freeform user feedback about typography direction.",
+        },
+      },
     },
   },
   {
     name: "select_font_pair",
     description:
-      "Persist heading/body fonts by optionId from list_font_pairs (or custom headingFont + bodyFont). Default: only after user confirms option number or chat confirmation (userConfirmed: true). Exception: when user prompt explicitly delegates the choice, pass userDelegatedPick: true — same turn as list_font_pairs is OK. Returns cursorHandoff for repo apply.",
+      "Persist heading/body fonts by optionId from list_font_pairs (or custom headingFont + bodyFont when the user names families). Use after list_font_pairs when reacting to font feedback. Default: only after user confirms option number or chat confirmation (userConfirmed: true). Exception: when user prompt explicitly delegates the choice (e.g. pick futuristic fonts), pass userDelegatedPick: true — same turn as list_font_pairs is OK. Returns cursorHandoff for repo apply.",
     inputSchema: {
       type: "object",
       properties: {
         ...optionalCredentialProps,
         optionId: {
           type: "string",
-          description: "optionId from list_font_pairs",
+          description:
+            "optionId from list_font_pairs (curated ids like orbitron-space work even without a guidelines snapshot)",
         },
         headingFont: {
           type: "string",
           description:
-            "Optional custom heading font (use with bodyFont instead of optionId)",
+            "Optional custom heading font (use with bodyFont instead of optionId) when user names a family",
         },
         bodyFont: {
           type: "string",
           description:
-            "Optional custom body font (use with headingFont instead of optionId)",
+            "Optional custom body font (use with headingFont instead of optionId) when user names a family",
         },
         userConfirmed: {
           type: "boolean",
@@ -166,7 +179,7 @@ export const STUDIO_PULSE_TOOL_DEFINITIONS: Tool[] = [
         userDelegatedPick: {
           type: "boolean",
           description:
-            "True when the user prompt explicitly asked you to choose. Do not set from heuristics alone.",
+            "True when the user prompt explicitly asked you to choose fonts / react to font feedback. Do not set from heuristics alone.",
         },
       },
     },

@@ -312,10 +312,15 @@ export async function dispatchBrandingStudioTool(
         await client.palette.select({ optionId: optionId.trim() })
       );
     }
-    case "list_font_pairs":
+    case "list_font_pairs": {
+      const mood =
+        (args?.mood as string | undefined)?.trim() ||
+        (args?.feedback as string | undefined)?.trim() ||
+        undefined;
       return toolPresent(
-        presentFontPairs(await client.fonts.listCandidates(), ctx)
+        presentFontPairs(await client.fonts.listCandidates({ mood }), ctx)
       );
+    }
     case "select_font_pair": {
       const optionId = (args?.optionId as string | undefined)?.trim();
       const headingFont = (args?.headingFont as string | undefined)?.trim();
