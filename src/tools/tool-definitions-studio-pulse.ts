@@ -11,7 +11,7 @@ export const STUDIO_PULSE_TOOL_DEFINITIONS: Tool[] = [
   {
     name: "ping",
     description:
-      "Pre-flight check: auth mode, user, project scope, and whether brand canvas data exists. Call this first before other branding tools. If authRequired is true or the MCP session is not connected, stop and ask the user to Connect in Cursor Settings → MCP → majico (call mcp_auth for the exact prompt). When project scope is not confirmed, returns projectSelectionRequired and relevantProjects (top 3–5 by name/description match) — present options to the user; never auto-switches scope. Response includes skillsGuidance: Majico auto-ships Cursor skills. On UI/landing/SEO/motion work call sync_cursor_skills / get_ui_ux_skills without waiting for another user request." +
+      "Pre-flight check: auth mode, user, project scope, and whether brand canvas data exists. Returns brandAssets with per-file revision stamps — compare to local .majico-sync.json before get_brand_md / get_design_md / get_design_tokens / get_logo_svg / get_guidelines. Call this first before other branding tools. If authRequired is true or the MCP session is not connected, stop and ask the user to Connect in Cursor Settings → MCP → majico (call mcp_auth for the exact prompt). When project scope is not confirmed, returns projectSelectionRequired and relevantProjects (top 3–5 by name/description match) — present options to the user; never auto-switches scope. Response includes skillsGuidance: Majico auto-ships Cursor skills. On UI/landing/SEO/motion work call sync_cursor_skills / get_ui_ux_skills without waiting for another user request." +
       MAJICO_SKILLS_TOOL_DESCRIPTION_SUFFIX +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
@@ -125,6 +125,63 @@ export const STUDIO_PULSE_TOOL_DEFINITIONS: Tool[] = [
         },
       },
       required: ["optionId"],
+    },
+  },
+  {
+    name: "list_font_pairs",
+    description:
+      "List typography (heading/body) font-pair options for a project. Always call before select_font_pair — do not guess. When the user gives font feedback (e.g. 'too much Syne', 'want futuristic fonts'), pass mood with that intent (futuristic, sci-fi, soft, mono, creative). Empty project snapshots return curated pairs including futuristic options. Default: present numbered pairs, then wait for user choice (do not call select_font_pair in the same turn). Exception: if user prompt explicitly asks you to choose, you may call select_font_pair with userDelegatedPick: true in the same turn.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...optionalCredentialProps,
+        mood: {
+          type: "string",
+          description:
+            "User font-feedback filter, e.g. futuristic, sci-fi, soft, mono, creative. Also accepted as feedback.",
+        },
+        feedback: {
+          type: "string",
+          description:
+            "Alias for mood — freeform user feedback about typography direction.",
+        },
+      },
+    },
+  },
+  {
+    name: "select_font_pair",
+    description:
+      "Persist heading/body fonts by optionId from list_font_pairs (or custom headingFont + bodyFont when the user names families). Use after list_font_pairs when reacting to font feedback. Default: only after user confirms option number or chat confirmation (userConfirmed: true). Exception: when user prompt explicitly delegates the choice (e.g. pick futuristic fonts), pass userDelegatedPick: true — same turn as list_font_pairs is OK. Returns cursorHandoff for repo apply.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...optionalCredentialProps,
+        optionId: {
+          type: "string",
+          description:
+            "optionId from list_font_pairs (curated ids like orbitron-space work even without a guidelines snapshot)",
+        },
+        headingFont: {
+          type: "string",
+          description:
+            "Optional custom heading font (use with bodyFont instead of optionId) when user names a family",
+        },
+        bodyFont: {
+          type: "string",
+          description:
+            "Optional custom body font (use with headingFont instead of optionId) when user names a family",
+        },
+        userConfirmed: {
+          type: "boolean",
+          description:
+            "True when user replied 1/2/3, confirmed in chat, or saved via Studio.",
+        },
+        userDelegatedPick: {
+          type: "boolean",
+          description:
+            "True when the user prompt explicitly asked you to choose fonts / react to font feedback. Do not set from heuristics alone.",
+        },
+      },
     },
   },
   {

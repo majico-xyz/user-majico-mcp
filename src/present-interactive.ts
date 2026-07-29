@@ -30,6 +30,28 @@ type PaletteCandidatesPayload = {
   previewPickerUrl?: string | null;
 };
 
+type FontPairOptionRow = {
+  optionId: string;
+  label: string;
+  headingFont: string;
+  bodyFont: string;
+  reason: string | null;
+  source: "ai" | "curated" | null;
+  isAiSuggested: boolean;
+  isSelected: boolean;
+};
+
+type FontPairCandidatesPayload = {
+  options?: FontPairOptionRow[];
+  selectedOptionId: string | null;
+  headingFont: string | null;
+  bodyFont: string | null;
+  availableFonts?: string[];
+  agentInstructions?: string;
+  projectId?: string | null;
+  projectName?: string | null;
+};
+
 type LogoCandidateRow = {
   id: string;
   kind: string;
@@ -98,6 +120,13 @@ const LOGO_USER_SELECTION_WARNING = [
   "**Default — wait for user:** Present numbered logos and ask before calling `select_logo`.",
   AUTO_PICK_DEFAULT_POLICY,
   `**Exception:** If the user prompt explicitly delegates the choice (${AUTO_PICK_ALLOWED_WHEN}), call \`select_logo\` with \`userDelegatedPick: true\` (same turn is OK).`,
+].join(" ");
+
+const FONT_USER_SELECTION_WARNING = [
+  "**Default — wait for user:** Present numbered font pairs and ask before calling `select_font_pair`.",
+  "When the user gives typography feedback (overused display font, want futuristic, etc.), re-call `list_font_pairs` with `mood`/`feedback` then select.",
+  AUTO_PICK_DEFAULT_POLICY,
+  `**Exception:** If the user prompt explicitly delegates the choice (${AUTO_PICK_ALLOWED_WHEN}), call \`select_font_pair\` with \`userDelegatedPick: true\` (same turn is OK).`,
 ].join(" ");
 
 function escapeXml(value: string): string {
@@ -618,6 +647,77 @@ export async function presentPaletteOptions(
     const dark = lockedPaletteSvg(data.paletteTokens, "dark");
     if (light) content.push(...(await svgPreviewContent(light)));
     if (dark) content.push(...(await svgPreviewContent(dark)));
+  }
+
+  return content;
+}
+
+/**
+ * Presents numbered heading/body font pairs for chat-native selection.
+ */
+export function presentFontPairs(
+  data: FontPairCandidatesPayload,
+  ctx: PresentContext
+): McpContentBlock[] {
+  const projectId = data.projectId?.trim() || ctx.projectId;
+  const projectName = data.projectName?.trim() || null;
+  const options = (data.options ?? []).map((o, i) => ({
+    index: i + 1,
+    optionId: o.optionId,
+    label: o.label,
+    headingFont: o.headingFont,
+    bodyFont: o.bodyFont,
+    reason: o.reason,
+    source: o.source,
+    isAiSuggested: o.isAiSuggested,
+    isSelected: o.isSelected,
+    selectHint: `After user confirms or delegates: reply **${i + 1}** with userConfirmed: true, or call \`select_font_pair\` with optionId \`${o.optionId}\` and userConfirmed/userDelegatedPick: true`,
+  }));
+
+  const content: McpContentBlock[] = [
+    {
+      type: "text",
+      text: [
+        `# Font pairs (${options.length})`,
+        "",
+        FONT_USER_SELECTION_WARNING,
+        "",
+        data.agentInstructions ??
+          "Present numbered heading/body pairs. Default: wait for user pick 1–N. If user prompt explicitly asks you to choose, select_font_pair with userDelegatedPick: true.",
+        "",
+        `Current: **${data.headingFont ?? "—"}** / **${data.bodyFont ?? "—"}**`,
+        "",
+        JSON.stringify(
+          {
+            ...USER_SELECTION_JSON_META,
+            userSelectionWarning: FONT_USER_SELECTION_WARNING,
+            projectId,
+            ...(projectName ? { projectName } : {}),
+            selectedOptionId: data.selectedOptionId,
+            headingFont: data.headingFont,
+            bodyFont: data.bodyFont,
+            availableFonts: data.availableFonts ?? [],
+            options,
+          },
+          null,
+          2
+        ),
+      ].join("\n"),
+    },
+  ];
+
+  for (const o of options) {
+    content.push({
+      type: "text",
+      text: [
+        `## Option ${o.index} — ${o.label}`,
+        `Heading: **${o.headingFont}** · Body: **${o.bodyFont}**`,
+        o.reason ? `Reason: ${o.reason}` : null,
+        o.selectHint,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    });
   }
 
   return content;

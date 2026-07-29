@@ -8,6 +8,7 @@ import {
   presentCursorHandoff,
   presentLogoCandidates,
   presentPaletteOptions,
+  presentFontPairs,
   presentTweetDrafts,
 } from "../present-interactive.js";
 import { bootstrapProjectViaAgent } from "../agent-bootstrap.js";
@@ -71,6 +72,7 @@ export async function dispatchBrandingStudioTool(
         projectName: ping.projectName,
         hasBrandData: ping.hasBrandData,
         hasCanvasData: ping.hasCanvasData,
+        brandAssets: ping.brandAssets,
         previewToken: ping.previewToken ?? null,
         previewPickerUrl: ping.previewPickerUrl ?? null,
         baseUrl: creds.baseUrl,
@@ -103,6 +105,16 @@ export async function dispatchBrandingStudioTool(
       if (!projectName) return toolError("name is required.");
       return toolJson(await client.projects.create(projectName));
     }
+    case "delete_project": {
+      const projectId = requireStringArg(args, "projectId");
+      if (!projectId) return toolError("projectId is required.");
+      if (args?.confirm !== true) {
+        return toolError("confirm must be true to soft-delete the project.");
+      }
+      return toolJson(
+        await client.projects.delete(projectId, { confirm: true })
+      );
+    }
     case "get_project_api_key":
     case "mint_project_api_key": {
       const rotate = args?.rotate === true;
@@ -115,9 +127,17 @@ export async function dispatchBrandingStudioTool(
       return toolJson(await client.brand.get());
     case "tokens":
     case "get_design_tokens":
-      return toolJson(await client.tokens.get());
+      return toolJson(
+        await client.tokens.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "get_logo_svg":
-      return toolJson(await client.logo.get());
+      return toolJson(
+        await client.logo.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "logos":
     case "list_logo_candidates":
       return toolPresent(
@@ -156,12 +176,24 @@ export async function dispatchBrandingStudioTool(
     }
     case "guidelines":
     case "get_guidelines":
-      return toolJson(await client.guidelines.get());
+      return toolJson(
+        await client.guidelines.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "design_md":
     case "get_design_md":
-      return toolJson(await client.designMd.get());
+      return toolJson(
+        await client.designMd.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "get_brand_md":
-      return toolJson(await client.brandMd.get());
+      return toolJson(
+        await client.brandMd.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "sync_cursor_skills":
       return toolJson(await client.cursorSkills.syncInstallManifest());
     case "update_cursor_skill": {
@@ -278,6 +310,40 @@ export async function dispatchBrandingStudioTool(
       if (pickError) return toolError(pickError);
       return toolJson(
         await client.palette.select({ optionId: optionId.trim() })
+      );
+    }
+    case "list_font_pairs": {
+      const mood =
+        (args?.mood as string | undefined)?.trim() ||
+        (args?.feedback as string | undefined)?.trim() ||
+        undefined;
+      return toolPresent(
+        presentFontPairs(await client.fonts.listCandidates({ mood }), ctx)
+      );
+    }
+    case "select_font_pair": {
+      const optionId = (args?.optionId as string | undefined)?.trim();
+      const headingFont = (args?.headingFont as string | undefined)?.trim();
+      const bodyFont = (args?.bodyFont as string | undefined)?.trim();
+      if (!optionId && !(headingFont && bodyFont)) {
+        return toolError(
+          "Provide optionId or both headingFont and bodyFont."
+        );
+      }
+      const pickError = validateUserPickGate(
+        {
+          userConfirmed: args?.userConfirmed === true,
+          userDelegatedPick: args?.userDelegatedPick === true,
+        },
+        "select_font_pair"
+      );
+      if (pickError) return toolError(pickError);
+      return toolJson(
+        await client.fonts.select({
+          optionId,
+          headingFont,
+          bodyFont,
+        })
       );
     }
     default:

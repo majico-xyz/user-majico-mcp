@@ -8,6 +8,7 @@ import type { MajicoClient } from "@majico/sdk";
 export const MCP_REQUIRED_SDK_RESOURCES = [
   "projects",
   "palette",
+  "fonts",
   "blog",
   "pulse",
   "research",
@@ -24,9 +25,9 @@ export function mcpSdkSurfaceError(
   for (const key of MCP_REQUIRED_SDK_RESOURCES) {
     if (!(key in client) || (client as Record<string, unknown>)[key] == null) {
       return (
-        "Incompatible @majico/sdk: need >= 1.1.0 with projects, palette, blog, " +
-        "pulse, research, and cursorSkills. Published 1.0.1 is too old for " +
-        "@majico/mcp >= 0.8.0."
+        "Incompatible @majico/sdk: need >= 1.2.0 with projects, palette, fonts, blog, " +
+        "pulse, research, and cursorSkills. Published 1.0.1/1.1.x is too old for " +
+        "@majico/mcp >= 0.8.7."
       );
     }
   }

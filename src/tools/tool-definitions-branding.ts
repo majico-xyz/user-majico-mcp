@@ -2,6 +2,7 @@ import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import {
   ASK_USER_PROJECT_SCOPE,
   MAJICO_SKILLS_TOOL_DESCRIPTION_SUFFIX,
+  ifNoneMatchProp,
   optionalCredentialProps,
   projectContextProps,
   stableBrandMarkdownProps,
@@ -21,21 +22,21 @@ export const BRANDING_TOOL_DEFINITIONS: Tool[] = [
   {
     name: "get_design_tokens",
     description:
-      "Get design tokens (palette, fonts) for a Majico project." +
+      "Get design tokens (palette, fonts) for a Majico project. Prefer ping.brandAssets.designTokens first — pass ifNoneMatch when local tokens already match." +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
       type: "object",
-      properties: { ...optionalCredentialProps },
+      properties: { ...optionalCredentialProps, ...ifNoneMatchProp },
     },
   },
   {
     name: "get_logo_svg",
     description:
-      "Get the selected logo SVG and metadata for a Majico project." +
+      "Get the selected logo SVG and metadata for a Majico project. Prefer ping.brandAssets.logoSvg first — pass ifNoneMatch when local logo already matches." +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
       type: "object",
-      properties: { ...optionalCredentialProps },
+      properties: { ...optionalCredentialProps, ...ifNoneMatchProp },
     },
   },
   {
@@ -108,34 +109,34 @@ export const BRANDING_TOOL_DEFINITIONS: Tool[] = [
   {
     name: "get_guidelines",
     description:
-      "Get full brand guidelines: markdown document and LLM prompt text. Use to transmit brand guidelines into Cursor in one call." +
+      "Get full brand guidelines: markdown document and LLM prompt text. Prefer ping.brandAssets.guidelines first — pass ifNoneMatch when local guidelines already match." +
       MAJICO_SKILLS_TOOL_DESCRIPTION_SUFFIX +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
       type: "object",
-      properties: { ...optionalCredentialProps },
+      properties: { ...optionalCredentialProps, ...ifNoneMatchProp },
     },
   },
   {
     name: "get_design_md",
     description:
-      "Get DESIGN.md markdown for repo drop-in (design tokens and brand context)." +
+      "Get DESIGN.md markdown for repo drop-in (design tokens and brand context). Prefer ping.brandAssets.designMd first — pass ifNoneMatch when local DESIGN.md already matches; response may be `{ unchanged: true }`." +
       MAJICO_SKILLS_TOOL_DESCRIPTION_SUFFIX +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
       type: "object",
-      properties: { ...optionalCredentialProps },
+      properties: { ...optionalCredentialProps, ...ifNoneMatchProp },
     },
   },
   {
     name: "get_brand_md",
     description:
-      "Get BRAND.md agent handoff markdown (identity, voice, positioning, visual summary). Prefers enriched worker output when available." +
+      "Get BRAND.md agent handoff markdown (identity, voice, positioning, visual summary). Prefers enriched worker output when available. Prefer ping.brandAssets.brandMd first — pass ifNoneMatch when local BRAND.md already matches; response may be `{ unchanged: true }`." +
       MAJICO_SKILLS_TOOL_DESCRIPTION_SUFFIX +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
       type: "object",
-      properties: { ...optionalCredentialProps },
+      properties: { ...optionalCredentialProps, ...ifNoneMatchProp },
     },
   },
   {
@@ -172,7 +173,7 @@ export const BRANDING_TOOL_DEFINITIONS: Tool[] = [
   {
     name: "submit_brief",
     description:
-      "Submit a product brief and enqueue niche_research. Requires productName and oneLiner. Persists the brief server-side, deducts tokens, and starts the brand pipeline. After job completes: list_palette_options, list_logo_candidates, then get_brand_md / download_export_zip." +
+      "Submit a product brief and enqueue niche_research. Requires productName and oneLiner. Persists the brief server-side, deducts tokens, and starts the brand pipeline. After job completes: list_palette_options, list_font_pairs, list_logo_candidates, then get_brand_md / download_export_zip." +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
       type: "object",
@@ -223,6 +224,26 @@ export const BRANDING_TOOL_DEFINITIONS: Tool[] = [
         },
       },
       required: ["name"],
+    },
+  },
+  {
+    name: "delete_project",
+    description:
+      "Soft-delete a Majico branding project owned by the authenticated user. Anonymizes the project and brief PII; the row remains for analytics/caps. Requires confirm:true. Ask the user before deleting. Prefer list_projects to confirm the id.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...optionalCredentialProps,
+        projectId: {
+          type: "string",
+          description: "Project UUID to soft-delete (required).",
+        },
+        confirm: {
+          type: "boolean",
+          description: "Must be true to proceed with soft-delete.",
+        },
+      },
+      required: ["projectId", "confirm"],
     },
   },
   {

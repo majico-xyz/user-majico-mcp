@@ -127,7 +127,7 @@ export const MAJICO_UI_UX_SKILLS: readonly UiUxSkillEntry[] = [
 export const UI_UX_HANDOFF_WORKFLOW_STEPS: readonly string[] = [
   MAJICO_SKILLS_MUST_USE_GUIDANCE,
   "Read **BRAND.md** + **DESIGN.md** together: identity/voice first, then tokens, typography, components, layout.",
-  "If Majico MCP is connected: call `sync_cursor_skills` / `get_ui_ux_skills` if skills are not local, load **majico-branding-sync**, then call `get_brand_md`, `get_design_md`, `get_design_tokens`, and `get_logo_svg` (when logo exists).",
+  "If Majico MCP is connected: call `sync_cursor_skills` / `get_ui_ux_skills` if skills are not local, load **majico-branding-sync**, then `ping` and compare `brandAssets` revisions to local `.majico-sync.json` / files — only call `get_brand_md`, `get_design_md`, `get_design_tokens`, and `get_logo_svg` when missing/stale (pass `ifNoneMatch` when known).",
   "For greenfield UI: load **brainstorming**. Lock hero order (headline → subcopy → CTA) and section rhythm before coding.",
   "For marketing landings: load **landing-page-oneshot** (required section checklist, hero budget, CTA strategy, proof, SEO basics, motion budget, verification). Apply on-brand tokens before inventing styles.",
   "Map DESIGN.md tokens to repo CSS variables / theme config. Never hardcode brand hex in components.",

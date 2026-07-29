@@ -21,7 +21,7 @@ describe("mcpSdkSurfaceError", () => {
     );
     const err = mcpSdkSurfaceError(client);
     expect(err).toContain("Incompatible @majico/sdk");
-    expect(err).toContain("1.1.0");
+    expect(err).toContain("1.2.0");
   });
 
   it("fails when palette is null", () => {
@@ -32,6 +32,16 @@ describe("mcpSdkSurfaceError", () => {
       ])
     );
     expect(mcpSdkSurfaceError(client)).toContain("Incompatible @majico/sdk");
+  });
+
+  it("fails when fonts is missing", () => {
+    const client = Object.fromEntries(
+      MCP_REQUIRED_SDK_RESOURCES.filter((k) => k !== "fonts").map((key) => [
+        key,
+        { ok: true },
+      ])
+    );
+    expect(mcpSdkSurfaceError(client)).toContain("fonts");
   });
 
   it("fails when client is empty (1.0.1-shaped)", () => {

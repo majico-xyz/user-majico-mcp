@@ -18,13 +18,13 @@ export type UserPickGateArgs = {
 };
 
 /**
- * Validates select_palette / select_logo confirmation gates.
+ * Validates select_palette / select_font_pair / select_logo confirmation gates.
  * - userConfirmed: user replied 1/2/3, confirmed in chat, or saved via browser picker
  * - userDelegatedPick: user prompt explicitly delegated the choice to the agent
  */
 export function validateUserPickGate(
   args: UserPickGateArgs | undefined,
-  toolName: "select_palette" | "select_logo"
+  toolName: "select_palette" | "select_font_pair" | "select_logo"
 ): string | null {
   if (args?.userConfirmed === true || args?.userDelegatedPick === true) {
     return null;

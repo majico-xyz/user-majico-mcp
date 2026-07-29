@@ -262,6 +262,36 @@ describe("handleMajicoToolCall", () => {
     );
   });
 
+  it("delete_project calls user-scoped MCP projects DELETE with confirm", async () => {
+    process.env.MAJICO_PROJECT_ID = PROJECT_ID;
+    process.env.MAJICO_API_KEY = "env-key";
+    process.env.MAJICO_API_URL = "http://127.0.0.1:3001";
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ ok: true, projectId: PROJECT_ID }),
+        { status: 200 }
+      )
+    );
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const result = await handleMajicoToolCall("delete_project", {
+      projectId: PROJECT_ID,
+      confirm: true,
+    });
+    expect(result.isError).toBeFalsy();
+    const body = JSON.parse(result.content[0]?.text ?? "{}") as {
+      ok: boolean;
+      projectId: string;
+    };
+    expect(body.ok).toBe(true);
+    expect(body.projectId).toBe(PROJECT_ID);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/mcp/projects"),
+      expect.objectContaining({ method: "DELETE" })
+    );
+  });
+
   it("get_project_api_key calls /api-key", async () => {
     process.env.MAJICO_PROJECT_ID = PROJECT_ID;
     process.env.MAJICO_API_KEY = "env-key";
@@ -383,6 +413,54 @@ describe("handleMajicoToolCall", () => {
     });
     expect(result.isError).toBeFalsy();
     expect(fetchMock).toHaveBeenCalled();
+  });
+
+  it("listMcpTools includes list_font_pairs and select_font_pair", () => {
+    const names = listMcpTools().map((tool) => tool.name);
+    expect(names).toContain("list_font_pairs");
+    expect(names).toContain("select_font_pair");
+  });
+
+  it("select_font_pair rejects without userConfirmed or userDelegatedPick", async () => {
+    process.env.MAJICO_PROJECT_ID = PROJECT_ID;
+    process.env.MAJICO_API_KEY = "env-key";
+    process.env.MAJICO_API_URL = "https://api.majico.xyz";
+
+    const result = await handleMajicoToolCall("select_font_pair", {
+      optionId: "suggested",
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toContain("userConfirmed");
+    expect(result.content[0]?.text).toContain("userDelegatedPick");
+  });
+
+  it("select_font_pair proceeds when userConfirmed is true", async () => {
+    process.env.MAJICO_PROJECT_ID = PROJECT_ID;
+    process.env.MAJICO_API_KEY = "env-key";
+    process.env.MAJICO_API_URL = "https://api.majico.xyz";
+
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          headingFont: "Poppins",
+          bodyFont: "Geist",
+          selectedOptionId: "suggested",
+          cursorHandoff: { event: "font_pair_selected" },
+        }),
+        { status: 200 }
+      )
+    );
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const result = await handleMajicoToolCall("select_font_pair", {
+      optionId: "suggested",
+      userConfirmed: true,
+    });
+    expect(result.isError).toBeFalsy();
+    expect(fetchMock).toHaveBeenCalled();
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+      `/api/mcp/projects/${PROJECT_ID}/fonts`
+    );
   });
 
   it("select_logo rejects without userConfirmed or userDelegatedPick", async () => {
