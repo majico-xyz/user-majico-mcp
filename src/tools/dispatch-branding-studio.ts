@@ -72,6 +72,7 @@ export async function dispatchBrandingStudioTool(
         projectName: ping.projectName,
         hasBrandData: ping.hasBrandData,
         hasCanvasData: ping.hasCanvasData,
+        brandAssets: ping.brandAssets,
         previewToken: ping.previewToken ?? null,
         previewPickerUrl: ping.previewPickerUrl ?? null,
         baseUrl: creds.baseUrl,
@@ -126,9 +127,17 @@ export async function dispatchBrandingStudioTool(
       return toolJson(await client.brand.get());
     case "tokens":
     case "get_design_tokens":
-      return toolJson(await client.tokens.get());
+      return toolJson(
+        await client.tokens.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "get_logo_svg":
-      return toolJson(await client.logo.get());
+      return toolJson(
+        await client.logo.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "logos":
     case "list_logo_candidates":
       return toolPresent(
@@ -167,12 +176,24 @@ export async function dispatchBrandingStudioTool(
     }
     case "guidelines":
     case "get_guidelines":
-      return toolJson(await client.guidelines.get());
+      return toolJson(
+        await client.guidelines.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "design_md":
     case "get_design_md":
-      return toolJson(await client.designMd.get());
+      return toolJson(
+        await client.designMd.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "get_brand_md":
-      return toolJson(await client.brandMd.get());
+      return toolJson(
+        await client.brandMd.get({
+          ifNoneMatch: args?.ifNoneMatch as string | undefined,
+        })
+      );
     case "sync_cursor_skills":
       return toolJson(await client.cursorSkills.syncInstallManifest());
     case "update_cursor_skill": {

@@ -2,7 +2,7 @@ import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { AUTH_FIRST_STEP } from "../auth-prompt.js";
 import { MAJICO_SKILLS_TOOL_DESCRIPTION_SUFFIX } from "../skills-agent-guidance.js";
 
-export const MCP_SERVER_VERSION = "0.9.1";
+export const MCP_SERVER_VERSION = "0.9.3";
 
 export const ASK_USER_PROJECT_SCOPE =
   " Before other tools: call ping, then ask the user whether to use an existing Majico project (list_projects) or create_project for this request; pass projectId on tool calls once confirmed.";
@@ -87,6 +87,15 @@ export const projectContextProps = {
     type: "string",
     description:
       "Short summary of the user's request (product, task, audience) to rank the 3–5 most relevant projects by name and description.",
+  },
+} as const;
+
+/** Conditional fetch — compare to `ping.brandAssets.<asset>.revision` or last sync. */
+export const ifNoneMatchProp = {
+  ifNoneMatch: {
+    type: "string",
+    description:
+      "Skip body when this matches the current Studio revision (`ping.brandAssets.*.revision` or last sync). Response is `{ unchanged: true, revision, updatedAt }`.",
   },
 } as const;
 
