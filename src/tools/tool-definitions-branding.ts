@@ -152,7 +152,7 @@ export const BRANDING_TOOL_DEFINITIONS: Tool[] = [
   {
     name: "get_export_manifest",
     description:
-      "List exportable assets (file paths) without downloading the ZIP. Use download_export_zip for the full BRAND.md / DESIGN.md / tokens bundle." +
+      "List exportable assets (file paths) without downloading the ZIP. Always includes the five Majico-rendered PDFs: {slug}-brand-guidelines.pdf, {slug}-brand-profile.pdf, {slug}-master-document.pdf, {slug}-gtm-blueprint.pdf, {slug}-icp.pdf (GTM/ICP present when those snapshots exist). Use download_export_zip for the full BRAND.md / DESIGN.md / tokens / PDF bundle." +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
       type: "object",
@@ -162,7 +162,7 @@ export const BRANDING_TOOL_DEFINITIONS: Tool[] = [
   {
     name: "download_export_zip",
     description:
-      "Download the full brand export ZIP (BRAND.md, DESIGN.md, guidelines, tokens, logo SVGs). Token-gated. Returns base64 in the MCP response — decode and write files into the consumer repo." +
+      "Download the full brand export ZIP (BRAND.md, DESIGN.md, guidelines, tokens, logo SVGs, and five Majico-rendered PDFs: brand-guidelines, brand-profile, master-document, gtm-blueprint, icp). Token-gated. Returns base64 in the MCP response — decode and write files into the consumer repo." +
       MAJICO_SKILLS_TOOL_DESCRIPTION_SUFFIX +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
