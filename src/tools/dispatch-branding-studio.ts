@@ -235,6 +235,27 @@ export async function dispatchBrandingStudioTool(
           "Decode base64 and write the ZIP to disk, or extract BRAND.md, DESIGN.md, and tokens/ into the consumer repo.",
       });
     }
+    case "import_brand": {
+      return toolJson(
+        await client.brand.import({
+          brandMd: args?.brandMd as string | undefined,
+          designMd: args?.designMd as string | undefined,
+          paletteTokens: args?.paletteTokens as
+            | { light: Record<string, string>; dark: Record<string, string> }
+            | undefined,
+          headingFont: args?.headingFont as string | undefined,
+          bodyFont: args?.bodyFont as string | undefined,
+          logoSvg: args?.logoSvg as string | undefined,
+          productName: args?.productName as string | undefined,
+          oneLiner: args?.oneLiner as string | undefined,
+          audience: args?.audience as string | undefined,
+          nicheIntent: args?.nicheIntent as string | undefined,
+          brandStory: args?.brandStory as string | undefined,
+          brandTones: args?.brandTones as string[] | undefined,
+          replace: args?.replace === false ? false : true,
+        })
+      );
+    }
     case "submit_brief": {
       const productName = args?.productName as string | undefined;
       const oneLiner = args?.oneLiner as string | undefined;

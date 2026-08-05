@@ -171,9 +171,46 @@ export const BRANDING_TOOL_DEFINITIONS: Tool[] = [
     },
   },
   {
+    name: "import_brand",
+    description:
+      "Persist an already-done brand (brandMd, designMd, paletteTokens, fonts, logoSvg, nicheIntent) without running niche research or logo generation. Prefer this when the product already has brand assets. Sets hasBrandData so blog and export tools can proceed. Soft-warns if brandMd is not full Majico section structure." +
+      ASK_USER_PROJECT_SCOPE,
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...optionalCredentialProps,
+        brandMd: {
+          type: "string",
+          description: "Existing BRAND.md / voice guidelines markdown",
+        },
+        designMd: {
+          type: "string",
+          description: "Optional DESIGN.md companion markdown",
+        },
+        paletteTokens: {
+          type: "object",
+          description: "{ light: Record<string,string>, dark: Record<string,string> }",
+        },
+        headingFont: { type: "string" },
+        bodyFont: { type: "string" },
+        logoSvg: { type: "string" },
+        productName: { type: "string" },
+        oneLiner: { type: "string" },
+        audience: { type: "string" },
+        nicheIntent: { type: "string" },
+        brandStory: { type: "string" },
+        brandTones: { type: "array", items: { type: "string" } },
+        replace: {
+          type: "boolean",
+          description: "Overwrite provided fields (default true). false = fill empty only.",
+        },
+      },
+    },
+  },
+  {
     name: "submit_brief",
     description:
-      "Submit a product brief and enqueue niche_research. Requires productName and oneLiner. Persists the brief server-side, deducts tokens, and starts the brand pipeline. After job completes: list_palette_options, list_font_pairs, list_logo_candidates, then get_brand_md / download_export_zip." +
+      "Submit a product brief and enqueue niche_research. Requires productName and oneLiner. Persists the brief server-side, deducts tokens, and starts the brand pipeline. Skip this when brand already exists — use import_brand instead. After job completes: list_palette_options, list_font_pairs, list_logo_candidates, then get_brand_md / download_export_zip." +
       ASK_USER_PROJECT_SCOPE,
     inputSchema: {
       type: "object",

@@ -30,6 +30,7 @@ const BRANDING_TOOL_NAMES = new Set([
   "get_export_manifest",
   "download_export_zip",
   "submit_brief",
+  "import_brand",
   "list_projects",
   "create_project",
   "delete_project",
