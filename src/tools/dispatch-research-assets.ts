@@ -172,11 +172,11 @@ export async function dispatchResearchAssetsTool(
           limit: typeof args?.limit === "number" ? args.limit : undefined,
         })
       );
-    case "quiver_generate_svg": {
+    case "grok_generate_svg": {
       const prompt = args?.prompt as string | undefined;
       if (!prompt?.trim()) return toolError("prompt is required.");
       return toolJson(
-        await client.quiver.generateSvg({
+        await client.grok.generateSvg({
           prompt: prompt.trim(),
           model: args?.model as string | undefined,
           n: typeof args?.n === "number" ? args.n : undefined,
@@ -184,16 +184,13 @@ export async function dispatchResearchAssetsTool(
         })
       );
     }
-    case "quiver_vectorize_svg": {
+    case "grok_vectorize_svg": {
       const imageBase64 = args?.imageBase64 as string | undefined;
       if (!imageBase64?.trim()) return toolError("imageBase64 is required.");
       return toolJson(
-        await client.quiver.vectorizeSvg({
+        await client.grok.vectorizeSvg({
           imageBase64: imageBase64.trim(),
           model: args?.model as string | undefined,
-          autoCrop: args?.autoCrop === true,
-          targetSize:
-            typeof args?.targetSize === "number" ? args.targetSize : undefined,
         })
       );
     }

@@ -217,9 +217,9 @@ export const RESEARCH_ALIAS_TOOL_DEFINITIONS: Tool[] = [
     },
   },
   {
-    name: "quiver_generate_svg",
+    name: "grok_generate_svg",
     description:
-      "Generate logo SVG via Quiver (server proxy — no API key exposed to agent).",
+      "Generate logo SVG via Grok: raster image with Grok's image model, then vectorized to SVG with Grok's latest multimodal model (server-side; no API key exposed to agent).",
     inputSchema: {
       type: "object",
       properties: {
@@ -233,17 +233,15 @@ export const RESEARCH_ALIAS_TOOL_DEFINITIONS: Tool[] = [
     },
   },
   {
-    name: "quiver_vectorize_svg",
+    name: "grok_vectorize_svg",
     description:
-      "Vectorize a raster image to SVG via Quiver (server proxy — no API key exposed to agent).",
+      "Vectorize a raster image (base64 or URL) to SVG via Grok's latest multimodal model (server-side; no API key exposed to agent).",
     inputSchema: {
       type: "object",
       properties: {
         ...optionalCredentialProps,
         imageBase64: { type: "string" },
         model: { type: "string" },
-        autoCrop: { type: "boolean" },
-        targetSize: { type: "number" },
       },
       required: ["imageBase64"],
     },
