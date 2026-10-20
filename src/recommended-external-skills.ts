@@ -400,7 +400,7 @@ export const RECOMMENDED_SKILL_BUNDLES: readonly RecommendedSkillsBundle[] = [
       "clarify",
       "polish",
     ],
-    note: "Pair with Majico sync_cursor_skills + BRAND.md + DESIGN.md. Load landing-page-oneshot for section order and hero budget.",
+    note: "Pair with Majico sync_cursor_skills + BRAND.md + DESIGN.md. Load landing-page-oneshot to build, landing-cro-audit before ship.",
   },
   {
     id: "saas-app",
